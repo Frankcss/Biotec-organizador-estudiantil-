@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Organizador Estudiantil</title>
+  <style>
+    :root {
+      --bg-light: linear-gradient(135deg, #ffdde1, #ee9ca7);
+      --card-light: #fff;
+      --text-light: #333;
+
+      --bg-dark: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+      --card-dark: #222;
+      --text-dark: #f5f5f5;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", sans-serif;
+      display: flex;
+      min-height: 100vh;
+      transition: background 0.6s ease, color 0.6s ease;
+    }
+
+    /* Sidebar */
+    nav {
+      width: 230px;
+      background: #0d1b2a;
+      color: #fff;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: transform 0.3s ease;
+    }
+    nav input {
+      padding: 8px;
+      border-radius: 8px;
+      border: none;
+      margin-bottom: 10px;
+      width: 100%;
+    }
+    nav a, nav button {
+      background: #1b263b;
+      border: none;
+      border-radius: 10px;
+      padding: 10px;
+      text-align: left;
+      color: #fff;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 0.2s;
+    }
+    nav a:hover, nav button:hover {
+      transform: scale(1.05);
+      background: #415a77;
+    }
+    .toggle-theme {
+      margin-top: auto;
+      background: #ffb703;
+      color: #000;
+      font-weight: bold;
+      text-align: center;
+    }
+
+    /* Contenido */
+    main {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: var(--bg-light);
+      color: var(--text-light);
+      transition: background 0.6s ease, color 0.6s ease;
+      padding: 20px;
+    }
+
+    .dark {
+      background: var(--bg-dark);
+      color: var(--text-dark);
+    }
+    .dark main {
+      background: var(--bg-dark);
+      color: var(--text-dark);
+    }
+
+    section {
+      display: none;
+      background: var(--card-light);
+      padding: 20px;
+      border-radius: 15px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+      width: 100%;
+      max-width: 600px;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.6s ease, transform 0.6s ease, background 0.6s ease, color 0.6s ease;
+    }
+    section.active {
+      display: block;
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .dark section {
+      background: var(--card-dark);
+      color: var(--text-dark);
+    }
+
+    h2 {
+      margin-bottom: 15px;
+      text-align: center;
+    }
+
+    input, button, textarea {
+      margin: 5px 0;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      font-size: 14px;
+      width: 100%;
+    }
+
+    button {
+      background: #0d1b2a;
+      color: white;
+      cursor: pointer;
+      transition: transform 0.2s, background 0.3s;
+    }
+    button:hover {
+      transform: scale(1.05);
+      background: #1b263b;
+    }
+
+    ul { list-style: none; padding: 0; }
+    li {
+      margin: 5px 0;
+      padding: 10px;
+      background: #f9f9f9;
+      border-radius: 8px;
+    }
+    .controls {
+      display: flex;
+      gap: 5px;
+      margin-top: 5px;
+    }
+    .controls button { flex: 1; }
+
+    /* 📱 Responsive */
+    @media (max-width: 768px) {
+      nav {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        transform: translateX(-100%);
+        z-index: 1000;
+      }
+      nav.active {
+        transform: translateX(0);
+      }
+      .menu-toggle {
+        position: fixed;
+        top: 15px;
+        left: 15px;
+        background: #ffb703;
+        border: none;
+        padding: 10px;
+        border-radius: 8px;
+        cursor: pointer;
+        z-index: 1100;
+      }
+      main {
+        margin-left: 0 !important;
+      }
+    }
+
+    /* Ocultar botón en PC */
+    @media (min-width: 769px) {
+      .menu-toggle {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- ☰ Botón para móviles -->
+  <button class="menu-toggle" onclick="document.querySelector('nav').classList.toggle('active')">☰</button>
+
+  <!-- Menú lateral -->
+  <nav>
+    <div style="text-align:center; margin-bottom:15px;">
+      <img src="logo.png" alt="Logo" style="width:120px; border-radius:50%; box-shadow:0 4px 10px rgba(0,0,0,0.3);">
+    </div>
+
+    <input type="text" placeholder="Buscar sección..." id="searchBox" oninput="filtrarSecciones()">
+    <a href="#organizador" onclick="mostrarSeccion('organizador')">📘 Organizador</a>
+    <a href="#musica" onclick="mostrarSeccion('musica')">🎵 Música</a>
+    <a href="#calculadora" onclick="mostrarSeccion('calculadora')">🧮 Calculadora</a>
+    <a href="#pomodoro" onclick="mostrarSeccion('pomodoro')">⏳ cronometro</a>
+    <a href="#notas" onclick="mostrarSeccion('notas')">📝 Bloc de notas</a>
+    <a href="#calendario" onclick="mostrarSeccion('calendario')">📅 Calendario</a>
+    <a href="#estadisticas" onclick="mostrarSeccion('estadisticas')">📊 Estadísticas</a>
+    <a href="#archivos" onclick="mostrarSeccion('archivos')">📂 Archivos</a>
+    <button class="toggle-theme" onclick="toggleTheme()">🌙/☀️ Modo</button>
+  </nav>
+
+  <main>
+    <!-- 📘 Organizador -->
+    <section id="organizador" class="active">
+      <h2>📘 Organizador</h2>
+      <input type="text" id="titulo" placeholder="Título de la tarea">
+      <textarea id="descripcion" placeholder="Descripción"></textarea>
+      <input type="date" id="fecha">
+      <button onclick="agregarTarea()">➕ Agregar</button>
+      <input type="text" id="buscar" placeholder="Buscar tarea..." oninput="filtrarTareas()">
+      <ul id="lista"></ul>
+    </section>
+
+    <!-- 🎵 Música -->
+    <section id="musica">
+      <h2>🎵 Música</h2>
+      <input type="file" id="fileInput" accept="audio/*" multiple>
+      <ul id="playlist"></ul>
+      <audio id="player" controls></audio>
+      <div class="controls">
+        <button onclick="playTrack()">▶️ Reproducir</button>
+        <button onclick="stopTrack()">⏹️ Parar</button>
+        <button onclick="nextTrack()">⏭️ Siguiente</button>
+      </div>
+    </section>
+
+    <!-- 🧮 Calculadora -->
+    <section id="calculadora">
+      <h2>🧮 Calculadora</h2>
+      <div style="border: 2px solid #0d1b2a; border-radius: 15px; padding: 15px; background: #e6ebf1;">
+        <div id="pantalla" style="background:#000; color:#0ff; font-size:20px; padding:15px; border-radius:10px; text-align:right;">0</div>
+        <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:10px; margin-top:10px;">
+          <button onclick="press('7')">7</button><button onclick="press('8')">8</button><button onclick="press('9')">9</button><button onclick="press('/')">÷</button>
+          <button onclick="press('4')">4</button><button onclick="press('5')">5</button><button onclick="press('6')">6</button><button onclick="press('*')">×</button>
+          <button onclick="press('1')">1</button><button onclick="press('2')">2</button><button onclick="press('3')">3</button><button onclick="press('-')">−</button>
+          <button onclick="press('0')">0</button><button onclick="press('.')">.</button><button onclick="calculate()">=</button><button onclick="press('+')">+</button>
+          <button onclick="clearScreen()" style="grid-column: span 4; background:#1b263b;">C</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ⏳ cronometro -->
+    <section id="pomodoro">
+      <h2>⏳ cronometro</h2>
+      <input type="number" id="tiempo" placeholder="Minutos">
+      <button onclick="iniciarPomodoro()">Iniciar</button>
+      <div id="temporizador">00:00</div>
+    </section>
+
+    <!-- 📝 Bloc de notas -->
+    <section id="notas">
+      <h2>📝 Bloc de notas</h2>
+      <textarea id="notasTexto" placeholder="Escribe aquí..."></textarea>
+      <button onclick="guardarNotas()">💾 Guardar</button>
+    </section>
+
+    <!-- 📅 Calendario -->
+    <section id="calendario">
+      <h2>📅 Calendario</h2>
+      <input type="date">
+    </section>
+
+    <!-- 📊 Estadísticas -->
+    <section id="estadisticas">
+      <h2>📊 Estadísticas</h2>
+      <p>Aquí se mostrarán tus avances.</p>
+    </section>
+
+    <!-- 📂 Archivos -->
+    <section id="archivos">
+      <h2>📂 Archivos</h2>
+      <input type="file" multiple>
+    </section>
+  </main>
+
+<script>
+  // 📘 Organizador
+  function guardarTareas() {
+    const tareas = [];
+    document.querySelectorAll("#lista li").forEach(li => {
+      tareas.push({
+        titulo: li.querySelector("strong").textContent,
+        descripcion: li.querySelector("em").textContent,
+        fecha: li.querySelector("small").textContent
+      });
+    });
+    localStorage.setItem("tareas", JSON.stringify(tareas));
+  }
+  function cargarTareas() {
+    const tareas = JSON.parse(localStorage.getItem("tareas")) || [];
+    tareas.forEach(t => {
+      const li = document.createElement("li");
+      li.innerHTML = `<strong>${t.titulo}</strong> <em>${t.descripcion}</em> <small>${t.fecha}</small>
+        <div class="controls"><button onclick="eliminar(this)">❌ Borrar</button></div>`;
+      document.getElementById("lista").appendChild(li);
+    });
+  }
+  function agregarTarea() {
+    const titulo = document.getElementById("titulo").value;
+    const descripcion = document.getElementById("descripcion").value;
+    const fecha = document.getElementById("fecha").value;
+    if (!titulo) return;
+    const li = document.createElement("li");
+    li.innerHTML = `<strong>${titulo}</strong> <em>${descripcion}</em> <small>${fecha}</small>
+      <div class="controls"><button onclick="eliminar(this)">❌ Borrar</button></div>`;
+    document.getElementById("lista").appendChild(li);
+    document.getElementById("titulo").value = "";
+    document.getElementById("descripcion").value = "";
+    document.getElementById("fecha").value = "";
+    guardarTareas();
+  }
+  function eliminar(btn) { btn.closest("li").remove(); guardarTareas(); }
+  function filtrarTareas() {
+    const filtro = document.getElementById("buscar").value.toLowerCase();
+    document.querySelectorAll("#lista li").forEach(t => {
+      t.style.display = t.innerText.toLowerCase().includes(filtro) ? "" : "none";
+    });
+  }
+  cargarTareas();
+
+  // 🎵 Música
+  let tracks = [];
+  let currentIndex = 0;
+  const player = document.getElementById("player");
+  const playlist = document.getElementById("playlist");
+  document.getElementById("fileInput").addEventListener("change", e => {
+    tracks = Array.from(e.target.files);
+    renderPlaylist();
+  });
+  function renderPlaylist() {
+    playlist.innerHTML = "";
+    tracks.forEach((track, i) => {
+      const li = document.createElement("li");
+      li.textContent = track.name;
+      li.onclick = () => playSpecific(i);
+      playlist.appendChild(li);
+    });
+  }
+  function playSpecific(i) { currentIndex = i; player.src = URL.createObjectURL(tracks[currentIndex]); player.play(); }
+  function playTrack() { if (!tracks.length) return; if (!player.src) playSpecific(0); else player.play(); }
+  function stopTrack() { player.pause(); player.currentTime = 0; }
+  function nextTrack() { if (!tracks.length) return; currentIndex = (currentIndex + 1) % tracks.length; playSpecific(currentIndex); }
+
+  // 🧮 Calculadora
+  let pantalla = document.getElementById("pantalla");
+  function press(num) { if (pantalla.innerText === "0") pantalla.innerText = ""; pantalla.innerText += num; }
+  function calculate() { try { pantalla.innerText = eval(pantalla.innerText); } catch { pantalla.innerText = "Error"; } }
+  function clearScreen() { pantalla.innerText = "0"; }
+
+  // ⏳ Pomodoro
+  let intervalo;
+  function iniciarPomodoro() {
+    clearInterval(intervalo);
+    let tiempo = document.getElementById("tiempo").value * 60;
+    intervalo = setInterval(() => {
+      if (tiempo <= 0) { clearInterval(intervalo); alert("⏰ ¡Tiempo terminado!"); }
+      let min = Math.floor(tiempo / 60);
+      let seg = tiempo % 60;
+      document.getElementById("temporizador").textContent = `${min}:${seg.toString().padStart(2,"0")}`;
+      tiempo--;
+    }, 1000);
+  }
+
+  // 📝 Bloc de notas
+  function guardarNotas() {
+    localStorage.setItem("notas", document.getElementById("notasTexto").value);
+  }
+  document.getElementById("notasTexto").value = localStorage.getItem("notas") || "";
+
+  // Menú y animaciones
+  function mostrarSeccion(id) {
+    document.querySelectorAll("main section").forEach(sec => sec.classList.remove("active"));
+    document.getElementById(id).classList.add("active");
+    document.querySelector("nav").classList.remove("active"); // cerrar menú en móvil al seleccionar
+  }
+  function filtrarSecciones() {
+    let filtro = document.getElementById("searchBox").value.toLowerCase();
+    document.querySelectorAll("nav a").forEach(a => {
+      a.style.display = a.innerText.toLowerCase().includes(filtro) ? "block" : "none";
+    });
+  }
+
+  // 🌙☀️ Cambiar tema
+  function toggleTheme() {
+    document.body.classList.toggle("dark");
+    localStorage.setItem("theme", document.body.classList.contains("dark") ? "dark" : "light");
+  }
+  window.onload = () => {
+    if(localStorage.getItem("theme") === "dark") {
+      document.body.classList.add("dark");
+    }
+  };
+</script>
+</body>
+</html>
+
